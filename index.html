@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bilal Khaidoume — Fullstack Developer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c10;
+    --bg2: #0e1117;
+    --bg3: #131720;
+    --surface: #161b25;
+    --surface2: #1c2333;
+    --border: #2a3347;
+    --border2: #364057;
+    --green: #00e5a0;
+    --green2: #00b87d;
+    --green-dim: rgba(0,229,160,0.08);
+    --green-glow: rgba(0,229,160,0.15);
+    --text: #e8edf5;
+    --text2: #8b97b0;
+    --text3: #556070;
+    --accent: #4d9fff;
+    --accent2: #ff6b6b;
+    --mono: 'JetBrains Mono', monospace;
+    --sans: 'Syne', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 14px;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* ── SCANLINE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.04) 2px,
+      rgba(0,0,0,0.04) 4px
+    );
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  /* ── GRID BG ── */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,229,160,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,160,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 2.5rem;
+    height: 60px;
+    background: rgba(10,12,16,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-logo {
+    font-family: var(--mono);
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--green);
+    letter-spacing: 0.05em;
+  }
+
+  .nav-logo span { color: var(--text2); }
+
+  .nav-links {
+    display: flex;
+    gap: 2rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    color: var(--text2);
+    text-decoration: none;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+    position: relative;
+  }
+
+  .nav-links a::before {
+    content: '// ';
+    color: var(--green);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--green); }
+  .nav-links a:hover::before { opacity: 1; }
+
+  /* ── WRAPPER ── */
+  .wrapper {
+    position: relative;
+    z-index: 1;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 2rem;
+  }
+
+  /* ── HERO ── */
+  #hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    padding-top: 60px;
+  }
+
+  .hero-inner {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 4rem;
+    align-items: center;
+    width: 100%;
+  }
+
+  .hero-tag {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--green);
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .hero-tag::before {
+    content: '';
+    display: inline-block;
+    width: 24px;
+    height: 1px;
+    background: var(--green);
+  }
+
+  .hero-name {
+    font-family: var(--sans);
+    font-size: clamp(2.8rem, 5vw, 4.5rem);
+    font-weight: 800;
+    line-height: 1.05;
+    color: var(--text);
+    margin-bottom: 0.5rem;
+  }
+
+  .hero-name .accent { color: var(--green); }
+
+  .hero-title {
+    font-size: 13px;
+    color: var(--text2);
+    margin-bottom: 1.5rem;
+    letter-spacing: 0.05em;
+  }
+
+  .hero-title .blink {
+    color: var(--green);
+    animation: blink 1s step-end infinite;
+  }
+
+  @keyframes blink { 50% { opacity: 0; } }
+
+  .hero-desc {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--text2);
+    max-width: 480px;
+    line-height: 1.8;
+    margin-bottom: 2rem;
+  }
+
+  .hero-desc .comment { color: var(--text3); }
+
+  .hero-btns {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.65rem 1.4rem;
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-decoration: none;
+    border-radius: 4px;
+    transition: all 0.2s;
+    cursor: pointer;
+  }
+
+  .btn-primary {
+    background: var(--green);
+    color: #0a0c10;
+    border: 1px solid var(--green);
+  }
+
+  .btn-primary:hover {
+    background: var(--green2);
+    border-color: var(--green2);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 20px rgba(0,229,160,0.25);
+  }
+
+  .btn-outline {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border2);
+  }
+
+  .btn-outline:hover {
+    border-color: var(--green);
+    color: var(--green);
+    transform: translateY(-1px);
+  }
+
+  /* ── PROFILE IMAGE ── */
+  .hero-avatar {
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  .avatar-frame {
+    width: 220px;
+    height: 220px;
+    position: relative;
+  }
+
+  .avatar-frame::before {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    background: linear-gradient(135deg, var(--green), transparent 60%, var(--accent));
+    border-radius: 12px;
+    z-index: 0;
+  }
+
+  .avatar-inner {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    background: var(--surface);
+    border-radius: 11px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  /* The GitHub avatar image fills the entire frame */
+  .avatar-inner img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 10%;
+    display: block;
+    border-radius: 10px;
+  }
+
+  /* Fallback shown only when image fails */
+  .avatar-fallback {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    width: 100%;
+    height: 100%;
+  }
+
+  .avatar-inner img.error + .avatar-fallback { display: flex; }
+
+  .avatar-icon {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: var(--surface2);
+    border: 2px dashed var(--border2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .avatar-icon svg {
+    width: 36px;
+    height: 36px;
+    fill: var(--text3);
+  }
+
+  .avatar-label {
+    font-size: 11px;
+    color: var(--text3);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .avatar-corner {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    border-color: var(--green);
+    border-style: solid;
+    opacity: 0.6;
+    z-index: 2;
+  }
+
+  .avatar-corner.tl { top: -6px; left: -6px; border-width: 2px 0 0 2px; }
+  .avatar-corner.tr { top: -6px; right: -6px; border-width: 2px 2px 0 0; }
+  .avatar-corner.bl { bottom: -6px; left: -6px; border-width: 0 0 2px 2px; }
+  .avatar-corner.br { bottom: -6px; right: -6px; border-width: 0 2px 2px 0; }
+
+  .status-badge {
+    position: absolute;
+    bottom: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 11px;
+    color: var(--text2);
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 6px var(--green);
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  /* ── SECTION SHARED ── */
+  section {
+    padding: 6rem 0;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 3rem;
+  }
+
+  .section-number {
+    font-size: 11px;
+    color: var(--green);
+    opacity: 0.6;
+    letter-spacing: 0.15em;
+  }
+
+  .section-title {
+    font-family: var(--sans);
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: var(--text);
+    letter-spacing: -0.02em;
+  }
+
+  .section-line {
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ── SKILLS ── */
+  #skills { background: var(--bg2); }
+
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .skill-cell {
+    background: var(--surface);
+    padding: 1.25rem 1.5rem;
+    transition: background 0.2s;
+  }
+
+  .skill-cell:hover { background: var(--surface2); }
+
+  .skill-cat {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--green);
+    margin-bottom: 0.6rem;
+  }
+
+  .skill-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .skill-tag {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 3px 8px;
+    font-size: 11px;
+    color: var(--text2);
+    letter-spacing: 0.05em;
+    transition: all 0.2s;
+  }
+
+  .skill-tag:hover {
+    border-color: var(--green);
+    color: var(--green);
+  }
+
+  /* ── PROJECTS ── */
+  #projects { background: var(--bg); }
+
+  .config-banner {
+    background: rgba(0,229,160,0.05);
+    border: 1px solid rgba(0,229,160,0.2);
+    border-radius: 6px;
+    padding: 0.75rem 1.2rem;
+    margin-bottom: 2rem;
+    font-size: 12px;
+    color: var(--text2);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .config-banner code { color: var(--green); }
+
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1rem;
+  }
+
+  .project-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.5rem;
+    transition: all 0.25s;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    text-decoration: none;
+    display: block;
+    color: inherit;
+  }
+
+  .project-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--green), transparent);
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+
+  .project-card:hover {
+    border-color: var(--border2);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+  }
+
+  .project-card:hover::before { opacity: 1; }
+
+  .project-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 0.75rem;
+  }
+
+  .project-icon {
+    width: 36px;
+    height: 36px;
+    background: var(--green-dim);
+    border: 1px solid rgba(0,229,160,0.2);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .project-icon svg {
+    width: 18px;
+    height: 18px;
+    fill: var(--green);
+  }
+
+  .project-link-icon {
+    color: var(--text3);
+    font-size: 16px;
+    transition: color 0.2s;
+  }
+
+  .project-card:hover .project-link-icon { color: var(--green); }
+
+  .project-name {
+    font-family: var(--sans);
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 0.4rem;
+  }
+
+  .project-desc {
+    font-size: 12px;
+    color: var(--text2);
+    line-height: 1.7;
+    margin-bottom: 1rem;
+    min-height: 40px;
+  }
+
+  .project-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .project-lang {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--text2);
+  }
+
+  .lang-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .project-stats {
+    display: flex;
+    gap: 0.75rem;
+    font-size: 11px;
+    color: var(--text3);
+  }
+
+  .stat-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .loading-state {
+    grid-column: 1/-1;
+    text-align: center;
+    padding: 3rem;
+    color: var(--text3);
+    font-size: 12px;
+  }
+
+  .loading-dots::after {
+    content: '...';
+    animation: dots 1.5s infinite;
+  }
+
+  @keyframes dots {
+    0%, 33% { content: '.'; }
+    34%, 66% { content: '..'; }
+    67%, 100% { content: '...'; }
+  }
+
+  .error-state {
+    grid-column: 1/-1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent2);
+    border-radius: 6px;
+    padding: 1.5rem;
+    font-size: 12px;
+    color: var(--text2);
+  }
+
+  .error-state .err-title { color: var(--accent2); margin-bottom: 0.5rem; }
+
+  /* ── CONTACT ── */
+  #contact { background: var(--bg2); }
+
+  .contact-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  .contact-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    text-decoration: none;
+    transition: all 0.2s;
+    color: inherit;
+  }
+
+  .contact-card:hover {
+    border-color: var(--green);
+    transform: translateX(4px);
+  }
+
+  .contact-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    background: var(--green-dim);
+    border: 1px solid rgba(0,229,160,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 18px;
+  }
+
+  .contact-label {
+    font-size: 11px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    margin-bottom: 2px;
+  }
+
+  .contact-val {
+    font-size: 13px;
+    color: var(--text);
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 2rem;
+    text-align: center;
+    font-size: 11px;
+    color: var(--text3);
+    letter-spacing: 0.08em;
+    position: relative;
+    z-index: 1;
+  }
+
+  footer span { color: var(--green); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    nav { padding: 0 1.25rem; }
+    .nav-links { display: none; }
+    .hero-inner { grid-template-columns: 1fr; }
+    .hero-avatar { order: -1; }
+    .contact-grid { grid-template-columns: 1fr; }
+    .hero-name { font-size: 2.4rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">bk<span>.dev</span></div>
+  <ul class="nav-links">
+    <li><a href="#hero">home</a></li>
+    <li><a href="#skills">skills</a></li>
+    <li><a href="#projects">projects</a></li>
+    <li><a href="#contact">contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="wrapper">
+    <div class="hero-inner">
+      <div class="hero-text">
+        <div class="hero-tag">available for hire</div>
+        <h1 class="hero-name">Bilal<br><span class="accent">Khaidoume</span></h1>
+        <p class="hero-title">fullstack_developer()<span class="blink">█</span></p>
+        <p class="hero-desc">
+          <span class="comment">// building scalable web applications</span><br>
+          Crafting end-to-end digital experiences — from pixel-perfect UIs to robust backend architectures. Passionate about clean code, performance, and developer experience.
+        </p>
+        <div class="hero-btns">
+          <a href="#projects" class="btn btn-primary">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+            view projects
+          </a>
+          <a href="bilalcv.pdf" download="bilalcv.pdf" class="btn btn-outline" id="cv-btn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            download cv
+          </a>
+          <a href="#contact" class="btn btn-outline">contact me</a>
+        </div>
+      </div>
+
+      <!-- AVATAR: GitHub photo, no upload needed -->
+      <div class="hero-avatar">
+        <div class="avatar-frame">
+          <div class="avatar-inner">
+            <img
+              src="LINKDINfez.jpg"
+              alt="Bilal Khaidoume"
+              id="gh-avatar"
+            >
+            <!-- Fallback shown if GitHub avatar fails to load -->
+            <div class="avatar-fallback" id="avatar-fallback">
+              <div class="avatar-icon">
+                <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              </div>
+              <span class="avatar-label">Bilal Khaidoume</span>
+            </div>
+          </div>
+          <div class="avatar-corner tl"></div>
+          <div class="avatar-corner tr"></div>
+          <div class="avatar-corner bl"></div>
+          <div class="avatar-corner br"></div>
+        </div>
+        <div class="status-badge">
+          <div class="status-dot"></div>
+          open to work
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="wrapper">
+    <div class="section-header">
+      <span class="section-number">01</span>
+      <h2 class="section-title">tech stack</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="skills-grid">
+      <div class="skill-cell">
+        <div class="skill-cat">frontend</div>
+        <div class="skill-items">
+          <span class="skill-tag">React</span>
+          <span class="skill-tag">Next.js</span>
+          <span class="skill-tag">TypeScript</span>
+          <span class="skill-tag">Tailwind CSS</span>
+          <span class="skill-tag">HTML5</span>
+          <span class="skill-tag">CSS3</span>
+        </div>
+      </div>
+      <div class="skill-cell">
+        <div class="skill-cat">backend</div>
+        <div class="skill-items">
+          <span class="skill-tag">Node.js</span>
+          <span class="skill-tag">Express</span>
+          <span class="skill-tag">NestJS</span>
+          <span class="skill-tag">REST APIs</span>
+          <span class="skill-tag">GraphQL</span>
+          <span class="skill-tag">Python</span>
+        </div>
+      </div>
+      <div class="skill-cell">
+        <div class="skill-cat">database</div>
+        <div class="skill-items">
+          <span class="skill-tag">PostgreSQL</span>
+          <span class="skill-tag">MongoDB</span>
+          <span class="skill-tag">Redis</span>
+          <span class="skill-tag">MySQL</span>
+          <span class="skill-tag">Prisma</span>
+        </div>
+      </div>
+      <div class="skill-cell">
+        <div class="skill-cat">devops & tools</div>
+        <div class="skill-items">
+          <span class="skill-tag">Docker</span>
+          <span class="skill-tag">Git</span>
+          <span class="skill-tag">GitHub Actions</span>
+          <span class="skill-tag">Linux</span>
+          <span class="skill-tag">Vercel</span>
+          <span class="skill-tag">AWS</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="wrapper">
+    <div class="section-header">
+      <span class="section-number">02</span>
+      <h2 class="section-title">github projects</h2>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="config-banner">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#00e5a0" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      Fetching from GitHub API &mdash; username: <code id="username-display">Bilal-Khaidoume</code>
+      &nbsp;|&nbsp;
+      <a href="https://github.com/Bilal-Khaidoume" target="_blank" style="color:var(--green);text-decoration:none;">view profile ↗</a>
+    </div>
+
+    <div class="projects-grid" id="projects-grid">
+      <div class="loading-state">
+        <div class="loading-dots">fetching repositories</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="wrapper">
+    <div class="section-header">
+      <span class="section-number">03</span>
+      <h2 class="section-title">get in touch</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="contact-grid">
+      <a href="https://github.com/Bilal-Khaidoume" target="_blank" class="contact-card">
+        <div class="contact-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="#00e5a0"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+        </div>
+        <div>
+          <div class="contact-label">github</div>
+          <div class="contact-val">github.com/Bilal-Khaidoume</div>
+        </div>
+      </a>
+      <a href="mailto:b.khaidoume@enaa.ma" class="contact-card">
+        <div class="contact-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#00e5a0" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        </div>
+        <div>
+          <div class="contact-label">email</div>
+          <div class="contact-val">b.khaidoume@enaa.ma</div>
+        </div>
+      </a>
+      <a href="https://www.linkedin.com/in/bilal-khaidoume-809632296/" target="_blank" class="contact-card">
+        <div class="contact-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="#00e5a0"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6zM2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/></svg>
+        </div>
+        <div>
+          <div class="contact-label">linkedin</div>
+          <div class="contact-val">in/bilal-khaidoume</div>
+        </div>
+      </a>
+      <a href="bilalcv.pdf" class="contact-card btn-primary" id="cv-footer-btn" download style="border-color:var(--green)">
+        <div class="contact-icon" style="background:rgba(0,229,160,0.15)">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0a0c10" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        </div>
+        <div>
+          <div class="contact-label" style="color:rgba(10,12,16,0.6)">resume</div>
+          <div class="contact-val" style="color:#0a0c10;font-weight:600">Download CV</div>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span>bilal khaidoume</span> &mdash; fullstack developer &mdash; built with <span>&lt;/&gt;</span>
+</footer>
+
+<script>
+const GITHUB_USERNAME = 'Bilal-Khaidoume';
+
+// Show fallback if GitHub avatar fails to load
+document.getElementById('gh-avatar').addEventListener('error', function() {
+  this.style.display = 'none';
+  document.getElementById('avatar-fallback').style.display = 'flex';
+});
+
+const langColors = {
+  JavaScript: '#f7df1e', TypeScript: '#3178c6', Python: '#3572A5',
+  HTML: '#e34c26', CSS: '#563d7c', Java: '#b07219', Go: '#00ADD8',
+  Rust: '#dea584', PHP: '#4F5D95', Ruby: '#701516', 'C++': '#f34b7d',
+  C: '#555555', Shell: '#89e051', Vue: '#41b883', Dart: '#00B4AB',
+  Kotlin: '#A97BFF', Swift: '#ffac45'
+};
+
+async function fetchRepos() {
+  const grid = document.getElementById('projects-grid');
+  try {
+    const res = await fetch(`https://api.github.com/users/${GITHUB_USERNAME}/repos?sort=updated&per_page=12&type=public`);
+    if (!res.ok) throw new Error(`GitHub API error: ${res.status}`);
+    const repos = await res.json();
+    const filtered = repos.filter(r => !r.fork).slice(0, 9);
+
+    if (!filtered.length) {
+      grid.innerHTML = `<div class="error-state"><div class="err-title">// no public repos found</div>Check that your GitHub username is correct and repos are public.</div>`;
+      return;
+    }
+
+    grid.innerHTML = '';
+    filtered.forEach(repo => {
+      const color = langColors[repo.language] || '#8b97b0';
+      const desc = repo.description || 'No description provided.';
+      const card = document.createElement('a');
+      card.className = 'project-card';
+      card.href = repo.html_url;
+      card.target = '_blank';
+      card.rel = 'noopener noreferrer';
+      card.innerHTML = `
+        <div class="project-header">
+          <div class="project-icon">
+            <svg viewBox="0 0 24 24"><path d="M3 3h18v18H3z" opacity="0"/><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+          </div>
+          <svg class="project-link-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        </div>
+        <div class="project-name">${repo.name}</div>
+        <div class="project-desc">${desc.length > 90 ? desc.slice(0,90)+'…' : desc}</div>
+        <div class="project-footer">
+          <div class="project-lang">
+            <span class="lang-dot" style="background:${color}"></span>
+            ${repo.language || 'Unknown'}
+          </div>
+          <div class="project-stats">
+            <span class="stat-item">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              ${repo.stargazers_count}
+            </span>
+            <span class="stat-item">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M6 9v1a5 5 0 0 0 5 5h1"/><path d="m15 15-3 3 3 3"/></svg>
+              ${repo.forks_count}
+            </span>
+          </div>
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+  } catch(err) {
+    grid.innerHTML = `
+      <div class="error-state">
+        <div class="err-title">// could not fetch repos</div>
+        <p>Username <code style="color:var(--green)">${GITHUB_USERNAME}</code> — ${err.message}</p>
+        <p style="margin-top:0.5rem">Make sure your GitHub username is correct and your repos are public.</p>
+      </div>`;
+  }
+}
+
+fetchRepos();
+</script>
+</body>
+</html>
